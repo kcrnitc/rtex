@@ -3,12 +3,12 @@
    Edit products, prices and settings here, then run: node build.mjs */
 (function(G){
 const CONFIG={
-  whatsapp:'917356822552',     // WhatsApp number with country code, digits only
+  whatsapp:'919074794129',     // WhatsApp number with country code, digits only
   instagram:'https://www.instagram.com/rtex_designs/',
   igHandle:'@rtex_designs',
   email:'rtexdesign.clt@gmail.com',
-  phone:'+91 73568 22552',
-  tel:'+917356822552',
+  phone:'+91 90747 94129',
+  tel:'+919074794129',
   shipping:{flat:99,freeAbove:1499},
   leadTime:'3–5 working days',
   payments:{provider:'razorpay',enabled:false,createOrderUrl:'/api/orders',verifyUrl:'/api/payments/verify',keyId:''}
