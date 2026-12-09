@@ -205,7 +205,7 @@ if(coForm){
  try{const d=JSON.parse(sessionStorage.getItem(DK)||'{}');CO_FIELDS.forEach(([k])=>{if(d[k])coForm.elements[k].value=d[k]})}catch(e){}
  coForm.addEventListener('input',()=>{const d={};CO_FIELDS.forEach(([k])=>d[k]=coForm.elements[k].value);try{sessionStorage.setItem(DK,JSON.stringify(d))}catch(e){}});
  const buildPayload=c=>{const t=totals(),d=new Date(),pad=n=>String(n).padStart(2,'0');
-  return{ref:'DRAFT-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes()),currency:'INR',
+  return{ref:'RTEX-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes()),currency:'INR',
    items:cart.map(l=>{const p=byId(l.id),o={...l.opts},hasPhoto=!!o.photo;delete o.photo;return{sku:'RTEX-'+p.id,name:p.name,qty:l.qty,unit_price:p.price,colour:COLORS[l.color][0],personalization:{...o,photo:hasPhoto?'to be uploaded with order':undefined}}}),
    amounts:{subtotal:t.sub,shipping:t.ship,total:t.total,total_paise:t.total*100},customer:{name:c.name,phone:c.phone,email:c.email},
    shipping_address:{line1:c.line1,line2:c.line2,city:c.city,state:c.state,pin:c.pin,country:'IN'},notes:c.notes||''}};
@@ -223,10 +223,11 @@ if(coForm){
   const payload=buildPayload(c);
   let res;try{res=await Payments.start(payload)}catch(err){$('#coErr').textContent=err.message;return}
   if(res.status==='not_configured'){
-   const msg='Hi RTEX! I would like to place this order:\n'+cart.map(lineText).join('\n')+`\nDelivery: ${payload.amounts.shipping?inr(payload.amounts.shipping):'Free'}\nTotal: ${inr(payload.amounts.total)}\n\nDeliver to: ${c.name}, ${c.line1}${c.line2?', '+c.line2:''}, ${c.city}, ${c.state} ${c.pin}\nPhone: ${c.phone} · Email: ${c.email}`+(c.notes?`\nNotes: ${c.notes}`:'');
-   $('#coOut').innerHTML=`<div class="notice"><h3>Online payment isn’t switched on yet</h3><p>Nothing has been charged and no order has been placed. To order now, send these details to RTEX on WhatsApp and we’ll confirm your proof, delivery date and payment there.</p>
+   const msg=`Hi RTEX! I would like to place order ${payload.ref.replace('DRAFT-','RTEX-')}:\n`+cart.map(lineText).join('\n')+`\nDelivery: ${payload.amounts.shipping?inr(payload.amounts.shipping):'Free'}\nTotal: ${inr(payload.amounts.total)}\n\nDeliver to: ${c.name}, ${c.line1}${c.line2?', '+c.line2:''}, ${c.city}, ${c.state} ${c.pin}\nPhone: ${c.phone} · Email: ${c.email}`+(c.notes?`\nNotes: ${c.notes}`:'');
+   $('#coOut').innerHTML=`<div class="notice"><h3>Your order is ready to send</h3><p>Order ${esc(payload.ref.replace('DRAFT-','RTEX-'))} · ${cart.reduce((s,l)=>s+l.qty,0)} item${cart.reduce((s,l)=>s+l.qty,0)===1?'':'s'} · <b class="price">${inr(payload.amounts.total)}</b>. Send it on WhatsApp and we’ll reply with your design proof, delivery date and payment details.${cart.some(l=>l.opts&&l.opts.photo)?' Please attach your personalization photo in the same chat.':''}</p>
     <div class="row-btns"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(msg)}">${icon.wa}Send order on WhatsApp</a><button type="button" class="btn ghost sm" id="cpy">Copy order details</button></div>
-    <details><summary class="note" style="cursor:pointer">Order payload for the payment integration</summary><pre class="code">${esc(JSON.stringify(payload,null,2))}</pre></details></div>`;
+    <p class="note">Prefer email? Paste the copied details into an email to ${esc(CONFIG.email)}.</p></div>`;
+   window.RTEX.lastOrderPayload=payload; /* the same order as JSON, ready for a payment gateway later */
    $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Order details copied')}catch(e){toast('Copy is blocked here. Select the text instead.')}};
    $('#coOut').scrollIntoView({block:'nearest',behavior:'smooth'});
   }else if(res.status==='dismissed'){$('#coErr').textContent='Payment window closed. Your cart is saved.'}
@@ -236,8 +237,11 @@ if(coForm){
 
 /* ============ PAGE: contact ============ */
 const ct=$('#ctForm');
-if(ct)ct.addEventListener('submit',e=>{e.preventDefault();const f=ct,n=f.elements.n.value.trim(),m=f.elements.m.value.trim();if(!n||!m){$('#ctErr').textContent='Please add your name and a message.';return}$('#ctErr').textContent='';
- const a=document.createElement('a');a.href=waLink(`Hi RTEX, I'm ${n}${f.elements.p.value.trim()?' ('+f.elements.p.value.trim()+')':''}.\nTopic: ${f.elements.t.value}\n\n${m}`);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
+if(ct){const send=$('#ctSend');
+ const upd=()=>{const f=ct.elements,n=f.n.value.trim(),ph=f.p.value.trim();send.href=waLink(`Hi RTEX${n?`, I'm ${n}`:''}${ph?' ('+ph+')':''}.\nTopic: ${f.t.value}\n\n${f.m.value.trim()}`)};
+ ct.addEventListener('input',upd);ct.addEventListener('change',upd);upd();
+ ct.addEventListener('submit',e=>e.preventDefault());
+ send.addEventListener('click',e=>{if(!ct.elements.n.value.trim()||!ct.elements.m.value.trim()){e.preventDefault();$('#ctErr').textContent='Please add your name and a message.'}else $('#ctErr').textContent=''});}
 
 $$('.yr').forEach(x=>x.textContent=new Date().getFullYear());
 renderCart();

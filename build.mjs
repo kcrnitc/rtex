@@ -63,9 +63,9 @@ ${body}
       <div><h4>Quick links</h4><ul><li><a href="index.html">Home</a></li><li><a href="shop.html">Shop all</a></li><li><a href="personalize.html">Personalize</a></li><li><a href="index.html#reviews">Reviews</a></li><li><a href="contact.html">Contact</a></li></ul></div>
       <div><h4>Shop by collection</h4><ul>${Object.keys(COLL).map(k=>`<li><a href="${curl(k)}">${COLL[k].name}</a></li>`).join('')}<li><a href="collections.html">All collections</a></li></ul></div>
       <div><h4>About RTEX</h4><ul><li><a href="about.html">Our story</a></li><li><a href="shipping-policy.html">Shipping policy</a></li><li><a href="returns.html">Returns and refunds</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms and conditions</a></li></ul></div>
-      <div><h4>Contact</h4><ul><li>${esc(CONFIG.email)}</li><li style="white-space:nowrap">${esc(CONFIG.phone)}</li><li>${esc(CONFIG.hours)}</li><li><a href="${esc(waLink('Hi RTEX! I have a question.'))}" target="_blank" rel="noopener">WhatsApp us</a></li><li><a href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">Instagram</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a></li><li style="white-space:nowrap"><a href="tel:${CONFIG.tel}">${esc(CONFIG.phone)}</a></li><li><a href="${esc(waLink('Hi RTEX! I have a question.'))}" target="_blank" rel="noopener">WhatsApp us</a></li><li><a href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">Instagram ${esc(CONFIG.igHandle)}</a></li></ul></div>
     </div>
-    <div class="fb"><span>© <span class="yr">2026</span> RTEX. All rights reserved.</span><span>Contact details, sizes, lead times and policies shown are sample content for review.</span></div>
+    <div class="fb"><span>© <span class="yr">2026</span> RTEX. All rights reserved.</span><span>Designed and 3D-printed to order in India.</span></div>
   </div>
 </footer>
 <div class="scrim" id="scrim"></div>
@@ -167,16 +167,16 @@ ${PROJ()}
 </section>
 <section class="band" id="reviews" aria-labelledby="h-rev" style="background:var(--surf2)">
   <div class="wrap">
-    <div class="sechead" style="margin-bottom:0"><h2 id="h-rev">Customer reviews</h2><p class="note">Sample placeholders, to be replaced with real customer reviews.</p></div>
-    <div class="revs">${['RTEX Shadows','RTEX Moments','RTEX Glow'].map(c=>`<article class="rv"><span class="ph-tag">Sample placeholder</span>
- <div class="who"><div class="av" title="Customer photo">${icon.cam}</div><div><div class="nm">Customer name</div><div class="pr">City · ${c}</div></div></div>
- <div class="stars" aria-label="Star rating placeholder">★★★★★</div>
- <q>A real customer review of their ${c} piece goes here: what they ordered, who it was for, and how it felt to give or receive it.</q></article>`).join('')}</div>
+    ${R.REVIEWS.length?`<div class="sechead" style="margin-bottom:0"><h2 id="h-rev">Customer reviews</h2><a class="btn ghost sm" href="${esc(waLink('Hi RTEX! I would like to share a review of my order.'))}" target="_blank" rel="noopener">Share your review</a></div>
+    <div class="revs">${R.REVIEWS.map(r=>{const p=R.byId(r.product);return `<article class="rv"><div class="who">${r.photo?`<img class="av" src="${esc(r.photo)}" alt="" style="object-fit:cover;border:0">`:`<div class="av">${esc((r.name||'?')[0])}</div>`}<div><div class="nm">${esc(r.name)}</div><div class="pr">${esc([r.city,p&&p.name].filter(Boolean).join(' · '))}</div></div></div>
+ <div class="stars" aria-label="${r.rating} out of 5 stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><q>${esc(r.text)}</q></article>`}).join('')}</div>`
+    :`<div class="rvinvite"><div><h2 id="h-rev">Customer reviews</h2><p class="lede" style="margin-top:12px">Received an RTEX piece? Tell us how it felt to give or receive it. Send your review and a photo on WhatsApp, or tag ${esc(CONFIG.igHandle)} on Instagram, and we’ll share it here.</p></div>
+    <div class="ctas"><a class="btn wa" href="${esc(waLink('Hi RTEX! I would like to share a review of my order.'))}" target="_blank" rel="noopener">${icon.wa}Send a review on WhatsApp</a><a class="btn ghost" href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">${icon.ig}Tag ${esc(CONFIG.igHandle)}</a></div></div>`}
   </div>
 </section>
 <section class="band" id="instagram" aria-labelledby="h-ig">
   <div class="wrap">
-    <div class="sechead" style="margin-bottom:0"><h2 id="h-ig">Discover RTEX on Instagram.</h2><a class="btn pri" href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">${icon.ig}Follow RTEX</a></div>
+    <div class="sechead" style="margin-bottom:0"><div><h2 id="h-ig">Discover RTEX on Instagram.</h2><p class="lede" style="margin-top:10px">New pieces, custom orders and behind-the-scenes printing at ${esc(CONFIG.igHandle)}.</p></div><div class="igfollow"><img src="img/instagram-qr.png" alt="QR code for the ${esc(CONFIG.igHandle)} Instagram profile" width="96" height="96"><a class="btn pri" href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">${icon.ig}Follow ${esc(CONFIG.igHandle)}</a></div></div>
     <div class="ig">${igT.map(([t,v,l])=>`<a href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener" aria-label="${l} on Instagram">${t==='img'?`<img src="${im(v)}" alt="" loading="lazy">`:v}<span>${l}</span></a>`).join('')}</div>
   </div>
 </section>`}));
@@ -281,15 +281,15 @@ out('contact.html',layout({file:'contact.html',nav:'contact',title:'Contact RTEX
  desc:'Contact RTEX on WhatsApp, email or Instagram for orders, custom ideas and gifting.',
  body:`<section class="band"><div class="wrap co"><div style="display:grid;gap:18px;align-content:start">${crumbs(['Contact'])}${pageTitle('Contact')}
  <p class="lede">Questions about an order, a custom idea or bulk gifting? WhatsApp is the fastest way to reach us.</p>
- <ul class="feat" style="grid-template-columns:minmax(0,1fr)"><li>Email: ${esc(CONFIG.email)}</li><li>Phone: <span style="white-space:nowrap">${esc(CONFIG.phone)}</span></li><li>${esc(CONFIG.hours)}</li></ul>
- <div class="row-btns"><a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink('Hi RTEX! I have a question.'))}">${icon.wa}WhatsApp us</a><a class="btn ghost" target="_blank" rel="noopener" href="${esc(CONFIG.instagram)}">Instagram</a></div>
- <p class="note">Sample contact details, to be replaced before launch.</p></div>
+ <ul class="feat" style="grid-template-columns:minmax(0,1fr)"><li>WhatsApp and phone: <a style="white-space:nowrap" href="tel:${CONFIG.tel}">${esc(CONFIG.phone)}</a></li><li>Email: <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a></li><li>Instagram: <a href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">${esc(CONFIG.igHandle)}</a></li></ul>
+ <div class="row-btns"><a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink('Hi RTEX! I have a question.'))}">${icon.wa}WhatsApp us</a><a class="btn ghost" target="_blank" rel="noopener" href="${esc(CONFIG.instagram)}">${icon.ig}Instagram</a></div>
+ <div class="igfollow" style="justify-content:flex-start"><img src="img/instagram-qr.png" alt="QR code for the ${esc(CONFIG.igHandle)} Instagram profile" width="120" height="120"><p class="note">Scan to follow ${esc(CONFIG.igHandle)}</p></div></div>
  <form class="panel" id="ctForm" novalidate><h2 style="font-size:22px;font-weight:600">Send us a message</h2>
   <div class="two"><label class="fld" data-f="n"><span>Your name *</span><input id="ct-n" name="n" autocomplete="name"></label><label class="fld"><span>Phone</span><input id="ct-p" name="p" type="tel" autocomplete="tel"></label></div>
   <label class="fld"><span>About</span><select id="ct-t" name="t"><option>A product question</option><option>A custom idea</option><option>Bulk or corporate gifting</option><option>An existing order</option></select></label>
   <label class="fld" data-f="m"><span>Message *</span><textarea id="ct-m" name="m"></textarea></label>
   <div class="ferr" id="ctErr" role="alert"></div>
-  <button class="btn pri" type="submit">Continue on WhatsApp</button><p class="note">Your message opens in WhatsApp, ready to send.</p></form></div></section>`}));
+  <a class="btn wa" id="ctSend" href="${esc(waLink('Hi RTEX!'))}" target="_blank" rel="noopener">${icon.wa}Send on WhatsApp</a><p class="note">Your message opens in WhatsApp, ready to send to ${esc(CONFIG.phone)}.</p></form></div></section>`}));
 
 /* ---------- CHECKOUT ---------- */
 out('checkout.html',layout({file:'checkout.html',nav:'',title:'Checkout | RTEX',desc:'Review your RTEX order and delivery details.',
@@ -297,17 +297,17 @@ out('checkout.html',layout({file:'checkout.html',nav:'',title:'Checkout | RTEX',
  <div class="co"><form class="panel" id="coForm" novalidate><h2>Contact and delivery</h2>
   <div class="two">${CO_FIELDS.map(([k,l,t,ac])=>`<label class="fld" data-f="${k}"${k==='line1'||k==='line2'?' style="grid-column:1/-1"':''}><span>${l}${/optional/.test(l)?'':' *'}</span>${t==='select'?`<select id="co-${k}" name="${k}" autocomplete="${ac}"><option value="">Choose a state</option>${STATES.map(s=>`<option>${s}</option>`).join('')}</select>`:`<input id="co-${k}" name="${k}" type="${t}" autocomplete="${ac}"${k==='pin'?' inputmode="numeric" maxlength="6"':''}${k==='phone'?' inputmode="tel" placeholder="10-digit mobile"':''}>`}</label>`).join('')}</div>
   <label class="fld"><span>Order notes (optional)</span><textarea id="co-notes" name="notes" placeholder="Gift note, delivery instructions"></textarea></label>
-  <h2 style="margin-top:8px">Payment</h2>
-  <div class="draft">Online payment by UPI, cards and netbanking will be handled by Razorpay. It is not connected yet, so no payment can be taken on this page.</div>
+  <h2 style="margin-top:8px">How ordering works</h2>
+  <ol class="howto"><li>Check your details and tap <b>Review order</b>.</li><li>Send the order to RTEX on WhatsApp in one tap. Your cart, personalization and address are filled in for you.</li><li>We reply with your design proof, delivery date and UPI or bank payment details. Printing starts once you approve and pay.</li></ol>
   <div class="ferr" id="coErr" role="alert"></div>
-  <button class="btn pri" id="payBtn" type="submit">Continue to payment</button>
+  <button class="btn pri" id="payBtn" type="submit">Review order</button>
   <div id="coOut"></div>
  </form><div class="sum" id="coSum"></div></div></div></section>`}));
 
 /* ---------- POLICIES ---------- */
 for(const [k,[t,secs]] of Object.entries(POL)){
  out(k+'.html',layout({file:k+'.html',nav:'',title:`${t} | RTEX`,desc:`${t} for RTEX orders.`,
-  body:`<section class="band"><div class="wrap prose">${crumbs([t])}${pageTitle(t)}<p class="draft">Draft template written for review. Have it checked before the site goes live.</p>${secs.map(([h,p])=>`<h2>${h}</h2><p>${esc(p)}</p>`).join('')}
+  body:`<section class="band"><div class="wrap prose">${crumbs([t])}${pageTitle(t)}${secs.map(([h,p])=>`<h2>${h}</h2><p>${esc(p)}</p>`).join('')}
   <p style="margin-top:16px">Other policies: ${Object.entries(POL).filter(([x])=>x!==k).map(([x,[tt]])=>`<a href="${x}.html">${tt}</a>`).join(' · ')}</p></div></section>`}));
 }
 console.log('built',fs.readdirSync(new URL('./',import.meta.url)).filter(f=>f.endsWith('.html')).length,'pages');

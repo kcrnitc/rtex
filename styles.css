@@ -331,3 +331,12 @@ pre.code{background:var(--surf2);border-radius:4px;padding:14px;font-size:13px;o
 .tz-pic img{width:100%;aspect-ratio:5/4;object-fit:cover}
 .pz{margin-top:28px}
 @media(max-width:860px){.teaser{grid-template-columns:minmax(0,1fr)}}
+.rvinvite{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.rvinvite .ctas{justify-content:flex-end}
+.igfollow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.igfollow img{border-radius:10px;border:1px solid var(--line);background:#fff}
+.howto{margin:0;padding-left:22px;display:grid;gap:8px;color:var(--muted);font-size:15px}
+.howto b{color:var(--ink)}
+@media(max-width:860px){.rvinvite{grid-template-columns:minmax(0,1fr)}.rvinvite .ctas{justify-content:flex-start}}
+@media(max-width:600px){.igfollow img{display:none}}
+.foot li,.feat li{overflow-wrap:anywhere}

@@ -3,11 +3,12 @@
    Edit products, prices and settings here, then run: node build.mjs */
 (function(G){
 const CONFIG={
-  whatsapp:'',                 // business number with country code, digits only, e.g. '9198XXXXXXXX'. Empty = WhatsApp asks who to send to.
-  instagram:'https://www.instagram.com/', // replace with the RTEX profile URL
-  email:'hello@rtex.example',  // sample
-  phone:'+91 90000 00000',     // sample
-  hours:'Mon–Sat, 10am–7pm IST',
+  whatsapp:'917356822552',     // WhatsApp number with country code, digits only
+  instagram:'https://www.instagram.com/rtex_designs/',
+  igHandle:'@rtex_designs',
+  email:'rtexdesign.clt@gmail.com',
+  phone:'+91 73568 22552',
+  tel:'+917356822552',
   shipping:{flat:99,freeAbove:1499},
   leadTime:'3–5 working days',
   payments:{provider:'razorpay',enabled:false,createOrderUrl:'/api/orders',verifyUrl:'/api/payments/verify',keyId:''}
@@ -100,6 +101,9 @@ const POL={
   ['Product appearance','Each piece is printed to order, so small variations in colour and layer texture are natural.'],
   ['Contact','Questions about these terms can be sent to '+CONFIG.email+'.']]]
 };
+/* Customer reviews shown on the home page. Add real reviews here, newest first, then run: node build.mjs
+   e.g. {name:'Customer name',city:'Kozhikode',product:'couple-silhouette-lamp',rating:5,text:'What they said',photo:'img/review-1.jpg'} */
+const REVIEWS=[];
 const STATES=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
 const CO_FIELDS=[['name','Full name','text','name'],['phone','Mobile number','tel','tel'],['email','Email','email','email'],['line1','Address','text','address-line1'],['line2','Apartment, landmark (optional)','text','address-line2'],['city','City','text','address-level2'],['state','State','select','address-level1'],['pin','PIN code','text','postal-code']];
 
@@ -175,5 +179,5 @@ const filterList=st=>{
 const productLD=p=>({"@context":"https://schema.org","@type":"Product",name:p.name,description:p.d,sku:'RTEX-'+p.id,brand:{"@type":"Brand",name:"RTEX"},category:COLL[p.c].cat,image:p.imgs.map(im),
  offers:{"@type":"Offer",priceCurrency:"INR",price:p.price,availability:"https://schema.org/MadeToOrder",itemCondition:"https://schema.org/NewCondition",url:purl(p.id)}});
 
-G.RTEX={CONFIG,COLORS,COLL,FIELDS,P,byId,POL,STATES,CO_FIELDS,purl,curl,esc,inr,im,pos,MON,fmtDate,waLink,icon,sceneSVG,dotsHTML,card,collCard,SORTS,filterList,productLD};
+G.RTEX={REVIEWS,CONFIG,COLORS,COLL,FIELDS,P,byId,POL,STATES,CO_FIELDS,purl,curl,esc,inr,im,pos,MON,fmtDate,waLink,icon,sceneSVG,dotsHTML,card,collCard,SORTS,filterList,productLD};
 })(typeof window!=='undefined'?window:globalThis);
